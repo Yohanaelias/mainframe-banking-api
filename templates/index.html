@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yohana Bank</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f6;
+            margin: 0;
+            color: #142d45;
+        }
+
+        header {
+            background: #142d45;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .dashboard {
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #00000015;
+        }
+
+        .balance-card {
+            background: #142d45;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        input, select {
+            border: 1px solid #cccccc;
+        }
+
+        button {
+            background: #167c65;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+        }
+
+        footer {
+            text-align: center;
+            color: #777777;
+            font-size: 13px;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>YOHANA BANK</h1>
+    <p>Modern Banking. Powered by COBOL.</p>
+</header>
+
+<div class="dashboard">
+
+    <label>Select Customer</label>
+
+    <select id="customer" onchange="loadCustomer()">
+        <option value="1001">Yohi - 1001</option>
+        <option value="1002">Khan - 1002</option>
+        <option value="1003">Jill - 1003</option>
+    </select>
+
+    <div class="balance-card">
+        <h2 id="name">Loading...</h2>
+        <p>Available Balance</p>
+        <h1 id="balance">--</h1>
+    </div>
+
+    <h3>Make a Deposit</h3>
+
+    <input type="number" id="amount"
+           placeholder="Enter deposit amount"
+           min="0.01" step="0.01">
+
+    <button id="depositButton" onclick="makeDeposit()">
+        Deposit Money
+    </button>
+
+    <p id="message" role="status"></p>
+
+</div>
+
+<footer>
+    Learning Project | Python | COBOL | SQL | REST API
+</footer>
+
+<script>
+
+async function loadCustomer() {
+
+    const id = document.getElementById("customer").value;
+
+    try {
+        const response = await fetch(`/api/customers/${id}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        document.getElementById("name").textContent =
+            data.CUSTOMER_NAME;
+
+        document.getElementById("balance").textContent =
+            "$" + Number(data.BALANCE).toFixed(2);
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            error.message;
+    }
+}
+
+async function makeDeposit() {
+
+    const id = document.getElementById("customer").value;
+    const amount = document.getElementById("amount").value;
+    const button = document.getElementById("depositButton");
+    const message = document.getElementById("message");
+
+    if (!amount || Number(amount) <= 0) {
+        message.textContent = "Enter a valid amount.";
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        const response = await fetch(`/api/deposit/${id}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({amount: amount})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        message.textContent = "Deposit successful!";
+        document.getElementById("amount").value = "";
+
+    } catch (error) {
+        message.textContent =
+            "Request failed. Check balance before retrying.";
+    } finally {
+        await loadCustomer();
+        button.disabled = false;
+    }
+}
+
+loadCustomer();
+
+</script>
+
+</body>
+</html>

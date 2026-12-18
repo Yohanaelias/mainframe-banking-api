@@ -1,0 +1,14 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.db-*
+.env
+banking
+deposit
+/bin/
+/lib/
+/lib64
+/pyvenv.cfg
